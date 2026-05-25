@@ -3,6 +3,7 @@ package ru.ulstu.is.exam.dao.impl;
 import lombok.RequiredArgsConstructor;
 import ru.ulstu.is.exam.entity.Entity2;
 import ru.ulstu.is.exam.dao.Entity2Manager;
+import ru.ulstu.is.exam.exception.NotFoundException;
 import ru.ulstu.is.exam.repository.Entity2Repository;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +29,8 @@ public class Entity2ManagerImpl implements Entity2Manager {
     @Override
     public Entity2 findById(UUID id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Entity2 not found"));
+                .orElseThrow(() ->
+                        new NotFoundException("Entity2 не найдена"));
     }
 
     @Override

@@ -3,6 +3,7 @@ package ru.ulstu.is.exam.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import ru.ulstu.is.exam.dao.Entity1Manager;
 import ru.ulstu.is.exam.dao.Entity3Manager;
 import ru.ulstu.is.exam.dto.entity1.Entity1CreateRequest;
@@ -13,6 +14,9 @@ import ru.ulstu.is.exam.entity.Entity3;
 import ru.ulstu.is.exam.mapper.Entity1Mapper;
 import ru.ulstu.is.exam.service.Entity1Service;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -44,45 +48,73 @@ public class Entity1ServiceImpl implements Entity1Service {
     @Override
     public Entity1Response create(Entity1CreateRequest request) {
 
-        Entity1 entity = mapper.toEntity(request);
-
-        if (request.getEntity3Ids() != null) {
-
-            Set<Entity3> entity3List = new HashSet<>();
-
-            for (UUID entity3Id : request.getEntity3Ids()) {
-                entity3List.add(
-                        entity3Manager.findById(entity3Id)
-                );
-            }
-
-            entity.setEntity3List(entity3List);
-        }
-
-        return mapper.toResponse(manager.save(entity));
-    }
-
-    @Override
-    public Entity1Response update(UUID id, Entity1UpdateRequest request) {
-
-        Entity1 entity = manager.findById(id);
+        Entity1 entity = new Entity1();
 
         entity.setName(request.getName());
         entity.setDescription(request.getDescription());
 
-        Set<Entity3> entity3List = new HashSet<>();
+        entity.setEntity3List(
+                new ArrayList<>(
+                        entity3Manager.findAllById(
+                                request.getEntity3Ids()
+                        )
+                )
+        );
 
-        if (request.getEntity3Ids() != null) {
+        try {
 
-            for (UUID entity3Id : request.getEntity3Ids()) {
+            if (request.getImage() != null
+                    && !request.getImage().isEmpty()) {
 
-                entity3List.add(
-                        entity3Manager.findById(entity3Id)
+                validateImage(request.getImage());
+                entity.setImage(
+                        request.getImage().getBytes()
                 );
             }
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
-        entity.setEntity3List(entity3List);
+        return mapper.toResponse(
+                manager.save(entity)
+        );
+    }
+
+    @Override
+    public Entity1Response update(
+            UUID id,
+            Entity1UpdateRequest request
+    ) {
+
+        Entity1 entity =
+                manager.findById(id);
+
+        entity.setName(request.getName());
+        entity.setDescription(request.getDescription());
+
+        entity.setEntity3List(
+                new ArrayList<>(
+                        entity3Manager.findAllById(
+                                request.getEntity3Ids()
+                        )
+                )
+        );
+
+        try {
+
+            if (request.getImage() != null
+                    && !request.getImage().isEmpty()) {
+
+                validateImage(request.getImage());
+                entity.setImage(
+                        request.getImage().getBytes()
+                );
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
         return mapper.toResponse(
                 manager.save(entity)
@@ -92,5 +124,32 @@ public class Entity1ServiceImpl implements Entity1Service {
     @Override
     public void delete(UUID id) {
         manager.delete(id);
+    }
+
+    private void validateImage(MultipartFile image) {
+
+        if (image == null || image.isEmpty()) {
+            return;
+        }
+
+        String contentType = image.getContentType();
+
+        if (contentType == null ||
+                (!contentType.equals("image/jpeg")
+                        && !contentType.equals("image/png"))) {
+
+            throw new IllegalArgumentException(
+                    "Допустимы только PNG и JPEG"
+            );
+        }
+
+        long maxSize = 5 * 1024 * 1024;
+
+        if (image.getSize() > maxSize) {
+
+            throw new IllegalArgumentException(
+                    "Максимальный размер изображения — 5MB"
+            );
+        }
     }
 }

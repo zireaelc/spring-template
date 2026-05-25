@@ -6,121 +6,291 @@
 
     <meta charset="UTF-8">
 
-    <title>Entity3</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        Entity3
+    </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
 </head>
 
-<body class="bg-light">
+<body class="bg-light d-flex flex-column min-vh-100">
 
-<div class="container py-5">
+<div th:replace="~{fragments/header :: navbar}"></div>
+<div th:replace="~{fragments/loader :: loader}"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container py-4 flex-grow-1">
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <div class="d-flex
+                justify-content-between
+                align-items-center
+                mb-4">
 
         <div>
-            <h1 class="mb-0">
+
+            <h2 class="mb-1">
+
                 Entity3
-            </h1>
 
-            <small class="text-muted">
-                Список сущностей
-            </small>
+            </h2>
+
+            <p class="text-secondary mb-0">
+
+                Список всех Entity3
+
+            </p>
+
         </div>
 
-        <div class="d-flex gap-2">
+        <a th:href="@{/entity3/create}"
+           class="btn btn-success">
 
-            <a th:href="@{/entity3/create}"
-               class="btn btn-success">
-                Создать
-            </a>
+            Создать Entity3
 
-            <a th:href="@{/}"
-               class="btn btn-outline-secondary">
-                Главная
-            </a>
+        </a>
+
+    </div>
+
+    <!-- Поиск -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="get"
+                  th:action="@{/entity3}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+
+                        <label class="form-label">
+
+                            Поиск
+
+                        </label>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Введите название..."
+                               th:value="${search}">
+
+                    </div>
+
+                    <div class="col-md-2">
+
+                        <label class="form-label">
+
+                            Размер
+
+                        </label>
+
+                        <select name="size"
+                                class="form-select">
+
+                            <option value="5"
+                                    th:selected="${size == 5}">
+
+                                5
+
+                            </option>
+
+                            <option value="10"
+                                    th:selected="${size == 10}">
+
+                                10
+
+                            </option>
+
+                            <option value="20"
+                                    th:selected="${size == 20}">
+
+                                20
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            Найти
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
 
         </div>
 
     </div>
 
-    <div class="card shadow-sm">
+    <!-- Таблица -->
 
-        <div class="table-responsive">
+    <div class="card border-0 shadow-sm">
 
-            <table class="table table-hover align-middle mb-0">
+        <div class="card-body p-0">
 
-                <thead class="table-dark">
+            <div class="table-responsive">
 
-                <tr>
-                    <th>ID</th>
-                    <th>Title</th>
-                    <th>Actions</th>
-                </tr>
+                <table class="table table-hover align-middle mb-0">
 
-                </thead>
+                    <thead class="table-dark">
 
-                <tbody>
+                    <tr>
 
-                <tr th:each="entity : ${items}">
+                        <th>
 
-                    <td th:text="${entity.id}"></td>
+                            Название
 
-                    <td class="fw-semibold"
-                        th:text="${entity.title}">
-                    </td>
+                        </th>
 
-                    <td>
+                        <th class="text-end">
 
-                        <div class="d-flex gap-2">
+                            Действия
 
-                            <a th:href="@{/entity3/{id}(id=${entity.id})}"
-                               class="btn btn-sm btn-outline-primary">
-                                Подробнее
-                            </a>
+                        </th>
 
-                            <a th:href="@{/entity3/{id}/edit(id=${entity.id})}"
-                               class="btn btn-sm btn-outline-warning">
-                                Изменить
-                            </a>
+                    </tr>
 
-                            <form th:action="@{/entity3/{id}/delete(id=${entity.id})}"
-                                  method="post">
+                    </thead>
 
-                                <button type="submit"
-                                        class="btn btn-sm btn-outline-danger">
-                                    Удалить
-                                </button>
+                    <tbody>
 
-                            </form>
+                    <tr th:if="${items.isEmpty()}">
 
-                        </div>
+                        <td colspan="2"
+                            class="text-center py-4 text-secondary">
 
-                    </td>
+                            Ничего не найдено
 
-                </tr>
+                        </td>
 
-                <tr th:if="${#lists.isEmpty(items)}">
+                    </tr>
 
-                    <td colspan="4"
-                        class="text-center py-4 text-muted">
+                    <tr th:each="entity : ${items}">
 
-                        Список пуст
+                        <td>
 
-                    </td>
+                            <div class="fw-semibold"
+                                 th:text="${entity.title}">
+                            </div>
 
-                </tr>
+                        </td>
 
-                </tbody>
+                        <td class="text-end">
 
-            </table>
+                            <div class="d-flex
+                                        justify-content-end
+                                        gap-2">
+
+                                <a th:href="@{/entity3/{id}/edit(id=${entity.id})}"
+                                   class="btn btn-warning btn-sm">
+
+                                    Редактировать
+
+                                </a>
+
+                                <form th:action="@{/entity3/{id}/delete(id=${entity.id})}"
+                                      method="post">
+
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Удалить запись?')">
+
+                                        Удалить
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </div>
 
     </div>
+
+    <!-- Пагинация -->
+
+<!--    <nav class="mt-4"-->
+<!--         th:if="${page.totalPages > 1}">-->
+
+<!--        <ul class="pagination justify-content-center">-->
+
+<!--            <li class="page-item"-->
+<!--                th:classappend="${page.first} ? 'disabled'">-->
+
+<!--                <a class="page-link"-->
+<!--                   th:href="@{/entity3(page=${page.number - 1},-->
+<!--                                      size=${size},-->
+<!--                                      search=${search})}">-->
+
+<!--                    Назад-->
+
+<!--                </a>-->
+
+<!--            </li>-->
+
+<!--            <li class="page-item"-->
+<!--                th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"-->
+<!--                th:classappend="${i == page.number} ? 'active'">-->
+
+<!--                <a class="page-link"-->
+<!--                   th:text="${i + 1}"-->
+<!--                   th:href="@{/entity3(page=${i},-->
+<!--                                      size=${size},-->
+<!--                                      search=${search})}">-->
+<!--                </a>-->
+
+<!--            </li>-->
+
+<!--            <li class="page-item"-->
+<!--                th:classappend="${page.last} ? 'disabled'">-->
+
+<!--                <a class="page-link"-->
+<!--                   th:href="@{/entity3(page=${page.number + 1},-->
+<!--                                      size=${size},-->
+<!--                                      search=${search})}">-->
+
+<!--                    Вперед-->
+
+<!--                </a>-->
+
+<!--            </li>-->
+
+<!--        </ul>-->
+
+<!--    </nav>-->
 
 </div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

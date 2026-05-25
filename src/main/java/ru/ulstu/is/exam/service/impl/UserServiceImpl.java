@@ -25,6 +25,7 @@ public class UserServiceImpl implements UserService {
                                 request.getPassword()
                         )
                 )
+                .email(request.getEmail())
                 .role("ROLE_USER")
                 .build();
 

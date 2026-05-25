@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -38,5 +40,9 @@ public class Entity1 {
             joinColumns = @JoinColumn(name = "entity1_id"),
             inverseJoinColumns = @JoinColumn(name = "entity3_id")
     )
-    private Set<Entity3> entity3List = new HashSet<>();
+    private List<Entity3> entity3List = new LinkedList<>();
+
+    @Lob
+    @Column(name = "image")
+    private byte[] image;
 }

@@ -15,4 +15,6 @@ public class Entity1Response {
     private String description;
 
     private Set<UUID> entity3Ids;
+
+    private String imageBase64;
 }

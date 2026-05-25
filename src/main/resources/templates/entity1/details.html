@@ -1,39 +1,196 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
-    <title>Entity1 Details</title>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title th:text="${entity1.name}">
+        Entity1
+    </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
 </head>
-<body>
 
-<div class="container mt-5">
+<body class="bg-light d-flex flex-column min-vh-100">
 
-    <h1 class="mb-4">Entity1 Details</h1>
+<div th:replace="~{fragments/header :: navbar}"></div>
 
-    <div class="card">
+<div class="container py-4 py-lg-5 flex-grow-1">
 
-        <div class="card-body">
+    <div class="row justify-content-center">
 
-            <h3 th:text="${entity1.name}"></h3>
+        <div class="col-12 col-xl-11">
 
-            <p th:text="${entity1.description}"></p>
+            <div class="card border-0 shadow-sm">
 
-            <p>
-                <strong>ID:</strong>
-                <span th:text="${entity1.id}"></span>
-            </p>
+                <div class="row justify-content-center">
+
+                <div class="card-body p-3 p-md-4 p-lg-5">
+
+                    <div class="row g-4 g-lg-5">
+
+                        <div class="col-12 col-lg-4">
+
+                            <img th:if="${entity1.imageBase64 != null}"
+                                 th:src="'data:image/jpeg;base64,' + ${entity1.imageBase64}"
+                                 class="img-fluid rounded shadow-sm border w-100"
+                                 style="max-height: 500px; object-fit: cover;"
+                                 alt="Image">
+
+                            <div th:if="${entity1.imageBase64 == null}"
+                                 class="border rounded bg-white d-flex align-items-center justify-content-center"
+                                 style="height: 420px;">
+
+                                <span class="text-muted">
+
+                                    Нет изображения
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-12 col-lg-8">
+
+                            <div class="d-flex
+                                        flex-column
+                                        flex-lg-row
+                                        justify-content-between
+                                        align-items-start
+                                        gap-3
+                                        mb-4">
+
+                                <div>
+
+                                    <h1 class="fw-bold mb-2"
+                                        th:text="${entity1.name}">
+                                    </h1>
+
+                                    <p class="text-muted mb-0">
+
+                                        ID:
+                                        <span th:text="${entity1.id}"></span>
+
+                                    </p>
+
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2"
+                                     sec:authorize="isAuthenticated()">
+
+                                    <a th:href="@{/entity1/{id}/edit(id=${entity1.id})}"
+                                       class="btn btn-warning">
+
+                                        Редактировать
+
+                                    </a>
+
+                                    <form th:action="@{/entity1/{id}/delete(id=${entity1.id})}"
+                                          method="post">
+
+                                        <button type="submit"
+                                                class="btn btn-danger"
+                                                onclick="return confirm('Удалить Entity1?')">
+
+                                            Удалить
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                            <hr class="mb-4">
+
+                            <div class="mb-5">
+
+                                <h4 class="fw-semibold mb-3">
+
+                                    Описание
+
+                                </h4>
+
+                                <div class="bg-white border rounded p-4">
+
+                                    <span th:if="${entity1.description != null && !entity1.description.isBlank()}"
+                                          th:text="${entity1.description}">
+                                    </span>
+
+                                    <span th:if="${entity1.description == null || entity1.description.isBlank()}"
+                                          class="text-muted">
+
+                                        Описание отсутствует
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="mb-5">
+
+                                <h4 class="fw-semibold mb-3">
+
+                                    Связанные Entity3
+
+                                </h4>
+
+                                <div th:if="${entity3List != null && !entity3List.isEmpty()}"
+                                     class="d-flex flex-wrap gap-2">
+
+                                    <span class="badge bg-primary fs-6 px-3 py-2"
+                                          th:each="e3 : ${entity3List}"
+                                          th:text="${e3.title}">
+                                    </span>
+
+                                </div>
+
+                                <div th:if="${entity3List == null || entity3List.isEmpty()}"
+                                     class="text-muted">
+
+                                    Нет связанных Entity3
+
+                                </div>
+
+                            </div>
+
+                            <a th:href="@{/entity1}"
+                               class="btn btn-outline-secondary btn-lg">
+
+                                Назад к списку
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            </div>
 
         </div>
 
     </div>
 
-    <a href="/entity1" class="btn btn-secondary mt-3">
-        Back
-    </a>
-
 </div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
